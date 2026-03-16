@@ -45,7 +45,8 @@ typedef enum {
 	CST_MIN_RESIDUAL_PARTITION_ORDER,
 	CST_MAX_RESIDUAL_PARTITION_ORDER,
 	CST_RICE_PARAMETER_SEARCH_DIST,
-	CST_ZERO_LSBS
+	CST_ZERO_LSBS,
+	CST_NON_ZERO_MSBS
 } compression_setting_type_t;
 
 typedef struct {
@@ -85,6 +86,8 @@ typedef struct {
 	FLAC__bool error_on_compression_fail;
 	FLAC__bool limit_min_bitrate;
 	uint32_t zero_lsbs;
+	uint32_t non_zero_msbs;
+	FLAC__bool non_zero_msbs_set;
 	FLAC__bool relaxed_foreign_metadata_handling;
 
 	FLAC__StreamMetadata *vorbis_comment;

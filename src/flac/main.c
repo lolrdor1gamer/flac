@@ -183,6 +183,7 @@ static struct share__option long_options_[] = {
 	{ "error-on-compression-fail" , share__no_argument, 0, 0 },
 	{ "limit-min-bitrate"         , share__no_argument, 0, 0 },
 	{ "zero-lsbs"                 , share__required_argument, 0, 0 },
+	{ "non-zero-msbs"             , share__required_argument, 0, 0 },
 
 	/*
 	 * analysis options
@@ -289,6 +290,8 @@ static struct {
 	FLAC__bool error_on_compression_fail;
 	FLAC__bool limit_min_bitrate;
 	uint32_t zero_lsbs;
+	uint32_t non_zero_msbs;
+	FLAC__bool non_zero_msbs_set;
 
 	uint32_t num_files;
 	char **filenames;
@@ -658,6 +661,8 @@ FLAC__bool init_options(void)
 	option_values.error_on_compression_fail = false;
 	option_values.limit_min_bitrate = false;
 	option_values.zero_lsbs = 0;
+	option_values.non_zero_msbs = 0;
+	option_values.non_zero_msbs_set = false;
 
 	option_values.num_files = 0;
 	option_values.filenames = 0;
@@ -911,6 +916,18 @@ int parse_option(int short_option, const char *long_option, const char *option_a
 					return usage_error("ERROR: invalid value for --zero-lsbs '%s', must be >= 0 and <= 31\n", option_argument);
 				option_values.zero_lsbs = i;
 				add_compression_setting_uint32_t(CST_ZERO_LSBS, i);
+			}
+		}
+		else if(0 == strcmp(long_option, "non-zero-msbs")) {
+			FLAC__ASSERT(0 != option_argument);
+			{
+				uint32_t i;
+				i = atoi(option_argument);
+				if(i > 32 || i == 0)
+					return usage_error("ERROR: invalid value for --non-zero-msbs '%s', must be > 0 and <= 32\n", option_argument);
+				option_values.non_zero_msbs = i;
+				option_values.non_zero_msbs_set = true;
+				add_compression_setting_uint32_t(CST_NON_ZERO_MSBS, i);
 			}
 		}
 		/*
@@ -1402,6 +1419,9 @@ void show_help(void)
 	printf("      --zero-lsbs=#                  Zero out # least-significant bits per\n");
 	printf("                                     sample (improves compression, loses\n");
 	printf("                                     precision, must be < bits-per-sample)\n");
+	printf("      --non-zero-msbs=#              Keep # most-significant bits, zero out\n");
+	printf("                                     the rest. Overrides --zero-lsbs if both\n");
+	printf("                                     are specified.\n");
 	printf("  -j, --threads=#                    Set number of encoding threads\n");
 	printf("      --ignore-chunk-sizes           Ignore data chunk sizes in WAVE/AIFF files\n");
 	printf("      --replay-gain                  Calculate ReplayGain & store in FLAC tags\n");
@@ -1729,6 +1749,8 @@ int encode_file(const char *infilename, FLAC__bool is_first_file, FLAC__bool is_
 	encode_options.error_on_compression_fail = option_values.error_on_compression_fail;
 	encode_options.limit_min_bitrate = option_values.limit_min_bitrate;
 	encode_options.zero_lsbs = option_values.zero_lsbs;
+	encode_options.non_zero_msbs = option_values.non_zero_msbs;
+	encode_options.non_zero_msbs_set = option_values.non_zero_msbs_set;
 	encode_options.relaxed_foreign_metadata_handling = option_values.keep_foreign_metadata_if_present;
 
 	/* if infilename and outfilename point to the same file, we need to write to a temporary file */

@@ -223,6 +223,12 @@ namespace FLAC {
 			return static_cast<bool>(::FLAC__stream_encoder_set_zero_lsbs(encoder_, value));
 		}
 
+		bool Stream::set_non_zero_msbs(uint32_t value)
+		{
+			FLAC__ASSERT(is_valid());
+			return static_cast<bool>(::FLAC__stream_encoder_set_non_zero_msbs(encoder_, value));
+		}
+
 		uint32_t Stream::set_num_threads(uint32_t value)
 		{
 			FLAC__ASSERT(is_valid());
@@ -359,6 +365,12 @@ namespace FLAC {
 		{
 			FLAC__ASSERT(is_valid());
 			return ::FLAC__stream_encoder_get_zero_lsbs(encoder_);
+		}
+
+		uint32_t Stream::get_non_zero_msbs() const
+		{
+			FLAC__ASSERT(is_valid());
+			return ::FLAC__stream_encoder_get_non_zero_msbs(encoder_);
 		}
 
 		uint32_t Stream::get_num_threads() const

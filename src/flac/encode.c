@@ -2093,6 +2093,9 @@ FLAC__bool EncoderSession_init_encoder(EncoderSession *e, encode_options_t optio
 			case CST_ZERO_LSBS:
 				FLAC__stream_encoder_set_zero_lsbs(e->encoder, options.compression_settings[ic].value.t_unsigned);
 				break;
+			case CST_NON_ZERO_MSBS:
+				FLAC__stream_encoder_set_non_zero_msbs(e->encoder, options.compression_settings[ic].value.t_unsigned);
+				break;
 		}
 	}
 #ifndef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
@@ -2103,6 +2106,8 @@ FLAC__bool EncoderSession_init_encoder(EncoderSession *e, encode_options_t optio
 	FLAC__stream_encoder_set_metadata(e->encoder, (num_metadata > 0)? metadata : 0, num_metadata);
 	FLAC__stream_encoder_set_limit_min_bitrate(e->encoder, options.limit_min_bitrate);
 	FLAC__stream_encoder_set_zero_lsbs(e->encoder, options.zero_lsbs);
+	if(options.non_zero_msbs_set)
+		FLAC__stream_encoder_set_non_zero_msbs(e->encoder, options.non_zero_msbs);
 
 	FLAC__stream_encoder_disable_constant_subframes(e->encoder, options.debug.disable_constant_subframes);
 	FLAC__stream_encoder_disable_fixed_subframes(e->encoder, options.debug.disable_fixed_subframes);

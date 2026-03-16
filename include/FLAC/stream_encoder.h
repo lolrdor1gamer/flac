@@ -1302,6 +1302,20 @@ FLAC_API FLAC__bool FLAC__stream_encoder_set_limit_min_bitrate(FLAC__StreamEncod
  */
 FLAC_API FLAC__bool FLAC__stream_encoder_set_zero_lsbs(FLAC__StreamEncoder *encoder, uint32_t value);
 
+/** Set the number of non-zero most-significant bits to keep per sample.
+ *  If both this and \c zero_lsbs are set, this setting overrides \c zero_lsbs.
+ *  Zeroes out \c bits_per_sample - \c value LSBs.
+ *
+ * \default \c 0 (feature disabled/unset)
+ * \param  encoder  An encoder instance to set.
+ * \param  value    See above.
+ * \assert
+ *    \code encoder != NULL \endcode
+ * \retval FLAC__bool
+ *    \c false if the encoder is already initialized, else \c true.
+ */
+FLAC_API FLAC__bool FLAC__stream_encoder_set_non_zero_msbs(FLAC__StreamEncoder *encoder, uint32_t value);
+
 /** Get the current encoder state.
  *
  * \param  encoder  An encoder instance to query.
@@ -1558,6 +1572,16 @@ FLAC_API FLAC__bool FLAC__stream_encoder_get_limit_min_bitrate(const FLAC__Strea
  *    See FLAC__stream_encoder_set_zero_lsbs().
  */
 FLAC_API uint32_t FLAC__stream_encoder_get_zero_lsbs(const FLAC__StreamEncoder *encoder);
+
+/** Get the number of non-zero most-significant bits to keep per sample.
+ *
+ * \param  encoder  An encoder instance to query.
+ * \assert
+ *    \code encoder != NULL \endcode
+ * \retval uint32_t
+ *    See FLAC__stream_encoder_set_non_zero_msbs().
+ */
+FLAC_API uint32_t FLAC__stream_encoder_get_non_zero_msbs(const FLAC__StreamEncoder *encoder);
 
 /** Initialize the encoder instance to encode native FLAC streams.
  *

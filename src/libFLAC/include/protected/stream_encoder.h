@@ -114,6 +114,8 @@ typedef struct FLAC__StreamEncoderProtected {
 	FLAC__uint64 total_samples_estimate;
 	FLAC__bool limit_min_bitrate;
 	uint32_t zero_lsbs;
+	uint32_t non_zero_msbs;
+	FLAC__bool non_zero_msbs_set;
 	FLAC__StreamMetadata **metadata;
 	uint32_t num_metadata_blocks;
 	uint32_t num_threads;

@@ -742,6 +742,15 @@ static FLAC__StreamEncoderInitStatus init_stream_internal_(
 	if(encoder->protected_->bits_per_sample < FLAC__MIN_BITS_PER_SAMPLE || encoder->protected_->bits_per_sample > FLAC__MAX_BITS_PER_SAMPLE)
 		return FLAC__STREAM_ENCODER_INIT_STATUS_INVALID_BITS_PER_SAMPLE;
 
+	if(encoder->protected_->non_zero_msbs_set) {
+		if(encoder->protected_->non_zero_msbs == 0)
+			return FLAC__STREAM_ENCODER_INIT_STATUS_INVALID_BITS_PER_SAMPLE; /* Keep at least 1 bit */
+		if(encoder->protected_->non_zero_msbs < encoder->protected_->bits_per_sample)
+			encoder->protected_->zero_lsbs = encoder->protected_->bits_per_sample - encoder->protected_->non_zero_msbs;
+		else
+			encoder->protected_->zero_lsbs = 0; /* Keeping more bits than available means 0 zeroes */
+	}
+
 	if(encoder->protected_->zero_lsbs >= encoder->protected_->bits_per_sample)
 		return FLAC__STREAM_ENCODER_INIT_STATUS_INVALID_BITS_PER_SAMPLE;
 
@@ -2256,6 +2265,18 @@ FLAC_API FLAC__bool FLAC__stream_encoder_set_zero_lsbs(FLAC__StreamEncoder *enco
 	return true;
 }
 
+FLAC_API FLAC__bool FLAC__stream_encoder_set_non_zero_msbs(FLAC__StreamEncoder *encoder, uint32_t value)
+{
+	FLAC__ASSERT(0 != encoder);
+	FLAC__ASSERT(0 != encoder->private_);
+	FLAC__ASSERT(0 != encoder->protected_);
+	if(encoder->protected_->state != FLAC__STREAM_ENCODER_UNINITIALIZED)
+		return false;
+	encoder->protected_->non_zero_msbs = value;
+	encoder->protected_->non_zero_msbs_set = true;
+	return true;
+}
+
 /*
  * These four functions are not static, but not publicly exposed in
  * include/FLAC/ either.  They are used by the test suite and in fuzzing
@@ -2532,6 +2553,14 @@ FLAC_API uint32_t FLAC__stream_encoder_get_zero_lsbs(const FLAC__StreamEncoder *
 	return encoder->protected_->zero_lsbs;
 }
 
+FLAC_API uint32_t FLAC__stream_encoder_get_non_zero_msbs(const FLAC__StreamEncoder *encoder)
+{
+	FLAC__ASSERT(0 != encoder);
+	FLAC__ASSERT(0 != encoder->private_);
+	FLAC__ASSERT(0 != encoder->protected_);
+	return encoder->protected_->non_zero_msbs;
+}
+
 FLAC_API FLAC__bool FLAC__stream_encoder_process(FLAC__StreamEncoder *encoder, const FLAC__int32 * const buffer[], uint32_t samples)
 {
 	uint32_t i, j = 0, k = 0, channel;
@@ -2686,6 +2715,8 @@ void set_defaults_(FLAC__StreamEncoder *encoder)
 	encoder->protected_->total_samples_estimate = 0;
 	encoder->protected_->limit_min_bitrate = false;
 	encoder->protected_->zero_lsbs = 0;
+	encoder->protected_->non_zero_msbs = 0;
+	encoder->protected_->non_zero_msbs_set = false;
 	encoder->protected_->metadata = 0;
 	encoder->protected_->num_metadata_blocks = 0;
 	encoder->protected_->num_threads = 1;
